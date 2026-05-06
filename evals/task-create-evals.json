@@ -1,0 +1,12 @@
+{
+  "skill_name": "task-create",
+  "evals": [
+    {
+      "id": 0,
+      "name": "rate-limit-task-with-tradeoff",
+      "prompt": "Create a backlog task for this work:\n\n  > Add rate limiting to our public HTTP API. Target: 100 req/min per IP. Affected handlers live in app/api/public.py and app/api/auth.py. We've been going back and forth between a Redis-backed limiter (works across multiple instances but adds an external dep) vs an in-memory token bucket (simple, but breaks once we scale past one process).\n\nThe project uses Backlog.md and the repo's backlog/ directory is already initialized — there's a sandbox repo prepared for you at the path I'll give you below. Write the task file directly into backlog/tasks/. The Backlog.md CLI may not be installed in your sandbox, so feel free to write the markdown file by hand, picking the next free TASK-N (the dir already has task-1 and task-2 in it). Use whatever filename convention Backlog.md uses. The point is the task should be useful as a design document — someone picking it up next week should know what to do without asking you.",
+      "expected_output": "A new file under backlog/tasks/ named `task-3 - <slug>.md` with frontmatter (status: To Do, priority, labels) and body sections: Description (citing app/api/public.py and app/api/auth.py), Acceptance Criteria with <!-- AC:BEGIN/END --> markers and numbered checkbox items, Implementation Plan, and a comparison of Redis vs in-memory tradeoffs.",
+      "files": []
+    }
+  ]
+}

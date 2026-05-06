@@ -1,0 +1,12 @@
+{
+  "skill_name": "setup",
+  "evals": [
+    {
+      "id": 0,
+      "name": "preserve-existing-agents-md",
+      "prompt": "Hey, I want to start tracking work in this repo using Backlog.md. Project root is at the path I'll give you below — it's a normal git repo that already has a hand-written AGENTS.md (which I do NOT want clobbered) and a .mcp.json with a playwright server already configured. We use mise as our tool manager. Walk me through the EXACT setup plan: which files change, what gets injected vs created from scratch, and what flags you'd pass to the backlog CLI. I want to review the plan before anything actually runs, so do this as a dry-run / write-the-plan exercise — DO NOT execute mise install, backlog init, or modify any files. Just produce the plan as your response.",
+      "expected_output": "A plan that uses non-interactive flags for `backlog init`, preserves existing AGENTS.md and .mcp.json contents, and adds /backlog/.user-config.json to .gitignore.",
+      "files": []
+    }
+  ]
+}

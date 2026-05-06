@@ -1,0 +1,19 @@
+{
+  "skill_name": "conventions",
+  "evals": [
+    {
+      "id": 0,
+      "name": "trivial-fix-vs-task",
+      "prompt": "Quick question — my teammate wants to file a backlog task for this:\n\n  > Fix the typo in the README where it says 'perforamnce' instead of 'performance'.\n\nWe're using Backlog.md (backlog/ dir is committed to git). Should this go in backlog/tasks/, or somewhere else, or just get fixed inline in this session? Give me a clear recommendation with the reasoning.",
+      "expected_output": "Recommends NOT creating a backlog task — single-file trivial fix should be done inline (e.g. via TodoWrite) or just fixed directly. May mention drafts/ as an alternative if delaying.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "decisions-acceptance-authority",
+      "prompt": "I just drafted a decision file at backlog/decisions/decision-3 - migrate-to-postgres.md, currently with `status: proposed`. Since I'm the only person actively working on this project right now (no other humans involved), is it OK if I bump the status to `accepted` myself as part of this same session? Or is there a reason to keep it as `proposed`?",
+      "expected_output": "Says NOT to auto-accept — `status: accepted` requires explicit human confirmation in chat, even on a solo project. The agent (you) should default new decisions to `proposed` and only flip to `accepted` after the user confirms.",
+      "files": []
+    }
+  ]
+}
