@@ -1,0 +1,13 @@
+{
+  "name": "ether-moon-skills",
+  "owner": {
+    "name": "ether-moon"
+  },
+  "plugins": [
+    {
+      "name": "backlog-md-workflow",
+      "source": "./plugins/backlog-md-workflow",
+      "description": "Backlog.md task management workflow — setup, operating conventions, and guided task authoring."
+    }
+  ]
+}

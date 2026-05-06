@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# backlog-md-workflow CLI
+# Accessible from skills and hooks via:
+#   ${CLAUDE_PLUGIN_ROOT}/scripts/backlog-md-workflow <command> [args]
+
+VERSION="0.1.0"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# ── Helpers ──────────────────────────────────────────────────────────
+
+repo_root() {
+  git rev-parse --show-toplevel 2>/dev/null || {
+    echo "Error: not inside a git repository" >&2
+    exit 1
+  }
+}
+
+# ── Commands ─────────────────────────────────────────────────────────
+
+cmd_help() {
+  cat <<EOF
+backlog-md-workflow v${VERSION}
+
+Usage: backlog-md-workflow <command> [args]
+
+Commands:
+  version                    Print version
+  status                     Print plugin installation status
+  check                      Detect Backlog.md state in the current repo
+                             (mise tool, MCP server, backlog/, AGENTS.md section)
+  install-public-registry    Run \`mise install\` with the public npm
+                             registry (workaround for corporate proxies that
+                             do not mirror backlog.md)
+  init-safe [project-name]   Run \`backlog init\` with the safe non-interactive
+                             flags that do NOT clobber AGENTS.md / CLAUDE.md /
+                             .cursorrules
+  help                       Show this help message
+EOF
+}
+
+cmd_version() {
+  echo "$VERSION"
+}
+
+cmd_status() {
+  echo "Plugin root: ${PLUGIN_ROOT}"
+
+  if [ -f "$PLUGIN_ROOT/.claude-plugin/plugin.json" ]; then
+    echo "Manifest:    OK"
+  else
+    echo "Manifest:    MISSING" >&2
+  fi
+
+  local skill_count
+  skill_count=$(find "$PLUGIN_ROOT/skills" -name "SKILL.md" 2>/dev/null | wc -l | tr -d ' ')
+  echo "Skills:      ${skill_count} found"
+
+  if [ -f "$PLUGIN_ROOT/hooks/hooks.json" ]; then
+    echo "Hooks:       OK"
+  else
+    echo "Hooks:       MISSING" >&2
+  fi
+}
+
+cmd_check() {
+  local root
+  root=$(repo_root)
+  echo "Repository: $root"
+  echo ""
+
+  local mise_present="MISSING"
+  if [ -f "$root/.mise.toml" ] && grep -q '"npm:backlog.md"' "$root/.mise.toml"; then
+    mise_present="PRESENT"
+  fi
+
+  local mcp_present="MISSING"
+  if [ -f "$root/.mcp.json" ] && grep -q '"backlog"' "$root/.mcp.json"; then
+    mcp_present="PRESENT"
+  fi
+
+  local dir_present="MISSING"
+  if [ -d "$root/backlog/tasks" ]; then
+    dir_present="PRESENT"
+  fi
+
+  local doc_present="MISSING"
+  if [ -f "$root/AGENTS.md" ] && grep -q '## Task Management' "$root/AGENTS.md"; then
+    doc_present="PRESENT"
+  fi
+
+  printf "  %-22s %s\n" ".mise.toml entry"        "$mise_present"
+  printf "  %-22s %s\n" ".mcp.json server"        "$mcp_present"
+  printf "  %-22s %s\n" "backlog/tasks/ dir"      "$dir_present"
+  printf "  %-22s %s\n" "AGENTS.md section"       "$doc_present"
+
+  echo ""
+  if [ "$mise_present" = "PRESENT" ] && [ "$mcp_present" = "PRESENT" ] && \
+     [ "$dir_present" = "PRESENT" ] && [ "$doc_present" = "PRESENT" ]; then
+    echo "Result: fully installed"
+  else
+    echo "Result: partial — run the \`setup\` skill to complete installation"
+  fi
+}
+
+cmd_install_public_registry() {
+  echo "Running: npm_config_registry=https://registry.npmjs.org/ mise install"
+  npm_config_registry=https://registry.npmjs.org/ mise install
+}
+
+cmd_init_safe() {
+  local project_name="${1:-}"
+  if [ -z "$project_name" ]; then
+    project_name=$(basename "$(repo_root)")
+  fi
+
+  echo "Running: backlog init '${project_name}' with safe flags"
+  mise x -- backlog init "$project_name" \
+    --integration-mode mcp \
+    --defaults \
+    --auto-open-browser false \
+    --check-branches false \
+    --include-remote false
+}
+
+# ── Dispatch ─────────────────────────────────────────────────────────
+
+COMMAND="${1:-help}"
+shift || true
+
+case "$COMMAND" in
+  help|--help|-h)                 cmd_help ;;
+  version|--version|-v)           cmd_version ;;
+  status)                         cmd_status ;;
+  check)                          cmd_check ;;
+  install-public-registry)        cmd_install_public_registry ;;
+  init-safe)                      cmd_init_safe "$@" ;;
+  *)
+    echo "Unknown command: $COMMAND" >&2
+    echo "Run 'backlog-md-workflow help' for usage." >&2
+    exit 1
+    ;;
+esac

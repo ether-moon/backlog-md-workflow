@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": []
+  },
+  "extraKnownMarketplaces": {
+    "ether-moon-skills": {
+      "source": {
+        "source": "github",
+        "repo": "ether-moon/ether-moon-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "backlog-md-workflow@ether-moon-skills": true
+  }
+}
